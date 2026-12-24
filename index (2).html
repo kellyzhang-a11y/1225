@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Merry Christmas · TO: 祺祺</title>
+  <style>
+    :root {
+      --font-script: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', Georgia, cursive;
+      --font-serif: 'Songti SC', 'STSong', 'PingFang SC', 'Hiragino Sans GB', serif;
+      --font-code: 'SFMono-Regular', Menlo, Consolas, monospace;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050308;
+      color: rgba(255, 255, 255, 0.95);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: grab;
+    }
+    #sceneCanvas:active { cursor: grabbing; }
+
+    /* Top-Left Typewriter Code Overlay (`for_qiqi.js`) */
+    #codePanel {
+      position: fixed;
+      top: calc(var(--sat) + 16px);
+      left: calc(var(--sal) + 18px);
+      z-index: 6;
+      width: min(330px, 44vw);
+      font-family: var(--font-code);
+      font-size: clamp(10.5px, 1.05vw, 12.8px);
+      line-height: 1.62;
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease, filter 0.9s ease;
+    }
+    #codePanel.faded-out {
+      opacity: 0 !important;
+      transform: translateY(-10px);
+      filter: blur(4px);
+    }
+    .code-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-size: 0.92em;
+      color: rgba(255, 224, 240, 0.78);
+      border-bottom: 1px solid rgba(255, 190, 224, 0.18);
+    }
+    .code-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff8ec6;
+      box-shadow: 0 0 8px #ff8ec6;
+    }
+    .code-row {
+      display: flex;
+      align-items: baseline;
+      padding: 0 6px 0 8px;
+      border-radius: 4px;
+      position: relative;
+      min-height: 1.58em;
+    }
+    .code-row.bday-hl {
+      background: linear-gradient(90deg, rgba(255, 142, 198, 0.18), rgba(120, 226, 255, 0.08) 78%, transparent);
+    }
+    .code-row.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 2px;
+      bottom: 2px;
+      width: 2px;
+      border-radius: 2px;
+      background: #ff9fd0;
+      box-shadow: 0 0 8px #ff77be;
+    }
+    .ln {
+      width: 20px;
+      flex-shrink: 0;
+      text-align: right;
+      margin-right: 10px;
+      font-size: 0.85em;
+      color: rgba(185, 160, 198, 0.45);
+    }
+    .code-row.active .ln { color: rgba(255, 192, 225, 0.88); }
+    .lt {
+      white-space: pre;
+      color: rgba(250, 238, 246, 0.92);
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+    }
+    .tk-c { color: rgba(182, 158, 196, 0.62); font-style: italic; }
+    .tk-k { color: #e6abff; font-weight: 500; }
+    .tk-f { color: #ffe0f0; }
+    .tk-s { color: #ff9fd0; }
+    .tk-b { color: #9beeff; font-weight: 600; }
+    .tk-g { color: #ffe4b5; font-weight: 600; }
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #ff9dd0;
+      box-shadow: 0 0 6px #ff77be;
+      vertical-align: -2px;
+      margin-left: 1px;
+      animation: blink 0.85s infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+
+    /* Minimal Top-Right Pill Controls */
+    .toolbar {
+      position: fixed;
+      top: calc(var(--sat) + 12px);
+      right: calc(var(--sar) + 14px);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 5px;
+      border-radius: 999px;
+      background: rgba(16, 11, 24, 0.62);
+      border: 1px solid rgba(255, 198, 226, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.5s ease;
+    }
+    .toolbar.idle { opacity: 0.35; }
+    .toolbar:hover { opacity: 1; }
+    .pill-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(255, 235, 245, 0.68);
+      font-family: var(--font-ui);
+      font-size: 11.8px;
+      font-weight: 500;
+      padding: 5.5px 10.5px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+    .pill-btn:active { transform: scale(0.94); }
+    .pill-btn.on {
+      color: #fff6fb;
+      background: linear-gradient(135deg, rgba(255, 132, 194, 0.30), rgba(215, 96, 185, 0.20));
+      box-shadow: inset 0 0 0 1px rgba(255, 188, 224, 0.34);
+    }
+
+    /* Bottom-Centered High-Contrast Velvet Greeting Card (Zero Overlap on ALL Screens!) */
+    #greetingCard {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--sab) + 10px);
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(94vw, 490px);
+      text-align: center;
+      padding: 10px 16px 8px;
+      border-radius: 26px;
+      background: radial-gradient(ellipse at 50% 58%, rgba(10, 4, 16, 0.84) 0%, rgba(7, 3, 12, 0.56) 62%, rgba(5, 3, 8, 0) 100%);
+      pointer-events: none;
+    }
+    .g-title {
+      font-family: var(--font-script);
+      font-size: clamp(1.95rem, 5.4vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: #fff6fa;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 175, 218, 0.72), 0 0 32px rgba(255, 105, 180, 0.42);
+      margin-bottom: 3px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+    }
+    .g-to {
+      font-family: var(--font-serif);
+      font-size: clamp(1.02rem, 2.4vw, 1.24rem);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      background: linear-gradient(90deg, #fff6fb 0%, #ffd6ea 48%, #ffe5c4 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 12px rgba(255, 140, 200, 0.45));
+      margin-bottom: 5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.95s ease, transform 0.95s ease;
+    }
+    .g-line1 {
+      font-family: var(--font-serif);
+      font-size: clamp(0.94rem, 2.1vw, 1.12rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #fff9fc;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96), 0 0 16px rgba(255, 148, 204, 0.52);
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.95s ease, transform 0.95s ease;
+    }
+    .g-line2 {
+      font-family: var(--font-serif);
+      font-size: clamp(0.84rem, 1.85vw, 0.98rem);
+      letter-spacing: 0.08em;
+      color: rgba(244, 246, 255, 0.92);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.96), 0 0 14px rgba(120, 224, 255, 0.38);
+      line-height: 1.45;
+      margin-top: 2px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.95s ease, transform 0.95s ease;
+    }
+    .action-row {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .revealed {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+    .action-row.revealed { pointer-events: auto; }
+
+    .act-btn {
+      appearance: none;
+      border-radius: 999px;
+      padding: 7.5px 15px;
+      font-family: var(--font-ui);
+      font-size: 12.2px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.18s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+    .act-btn:hover { transform: translateY(-1px) scale(1.02); }
+    .act-btn:active { transform: scale(0.95); }
+    .btn-wish {
+      color: #fff9fc;
+      border: 1px solid rgba(255, 214, 228, 0.52);
+      background: linear-gradient(135deg, rgba(255, 118, 184, 0.38), rgba(255, 198, 158, 0.28));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 18px rgba(255, 126, 190, 0.32);
+    }
+    .btn-surf {
+      color: #f2fcff;
+      border: 1px solid rgba(152, 232, 255, 0.50);
+      background: linear-gradient(135deg, rgba(52, 198, 245, 0.32), rgba(255, 138, 200, 0.24));
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.52), 0 0 16px rgba(92, 215, 255, 0.28);
+    }
+    .btn-surf.active {
+      border-color: rgba(255, 226, 176, 0.76);
+      background: linear-gradient(135deg, rgba(44, 208, 248, 0.46), rgba(255, 168, 198, 0.36));
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), 0 0 22px rgba(96, 226, 255, 0.46);
+    }
+
+    /* Start Overlay (Click Anywhere or Button to Start Immediately!) */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(18, 9, 26, 0.28) 0%, rgba(5, 3, 10, 0.74) 100%);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      cursor: pointer;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+    #startOverlay.dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .start-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      padding: 25px 30px;
+      border-radius: 26px;
+      background: rgba(18, 12, 28, 0.68);
+      border: 1px solid rgba(255, 198, 228, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 0 26px rgba(255, 150, 210, 0.1);
+      text-align: center;
+      max-width: min(370px, 88vw);
+    }
+    .start-tag {
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: rgba(255, 226, 240, 0.88);
+      padding: 3.5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 140, 200, 0.14);
+      border: 1px solid rgba(255, 192, 224, 0.28);
+    }
+    .start-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      padding: 13.5px 28px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: linear-gradient(135deg, #ff7eb8, #c65eff);
+      box-shadow: 0 10px 28px rgba(255, 118, 188, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+      transition: transform 0.2s ease;
+    }
+    .start-btn:hover { transform: scale(1.03); }
+    .start-btn:active { transform: scale(0.96); }
+    .start-sub {
+      font-size: 12px;
+      color: rgba(255, 236, 246, 0.74);
+      line-height: 1.55;
+      letter-spacing: 0.03em;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      top: calc(var(--sat) + 58px);
+      transform: translate(-50%, -10px);
+      z-index: 50;
+      padding: 9px 17px;
+      border-radius: 999px;
+      background: rgba(22, 14, 32, 0.9);
+      border: 1px solid rgba(255, 204, 230, 0.3);
+      color: #fff6fb;
+      font-size: 12.2px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 819px) {
+      #codePanel {
+        top: calc(var(--sat) + 46px);
+        left: calc(var(--sal) + 12px);
+        width: min(275px, 82vw);
+        font-size: 10px;
+        line-height: 1.42;
+        opacity: 0.86;
+      }
+      .pill-btn { padding: 5px 9px; font-size: 11px; }
+      .act-btn { padding: 7px 13px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sceneCanvas"></canvas>
+
+  <!-- Synchronized Code Overlay -->
+  <aside id="codePanel" aria-hidden="true">
+    <div class="code-header">
+      <span class="code-dot"></span>
+      <span>for_qiqi.js</span>
+    </div>
+    <div id="codeLines"></div>
+  </aside>
+
+  <!-- Minimalist Top-Right Controls -->
+  <nav id="toolbar" class="toolbar" aria-label="声画控制">
+    <button id="btnReplay" class="pill-btn" type="button">↻ 重播</button>
+    <button id="btnSfx" class="pill-btn on" type="button">✨ 音效</button>
+    <button id="btnMusic" class="pill-btn on" type="button">♪ 配乐</button>
+  </nav>
+
+  <!-- Bottom Greeting & Interactive Birthday Actions -->
+  <section id="greetingCard" aria-live="polite">
+    <h1 id="gTitle" class="g-title">Merry Christmas</h1>
+    <div id="gTo" class="g-to">TO: 祺祺</div>
+    <div id="gLine1" class="g-line1">生日快乐，新的一岁要天天开心 ✨</div>
+    <div id="gLine2" class="g-line2">愿你乘风破浪，永远自由明亮 🏄‍♂️</div>
+    <div id="actionRow" class="action-row">
+      <button id="btnWish" class="act-btn btn-wish" type="button">🎂 许个生日愿望</button>
+      <button id="btnSurf" class="act-btn btn-surf" type="button">🌊 看小人乘风冲浪</button>
+    </div>
+  </section>
+
+  <!-- Start Overlay -->
+  <div id="startOverlay">
+    <div class="start-card">
+      <div class="start-tag">12 · 25 &nbsp;STARLIGHT GIFT</div>
+      <button id="btnStartShow" class="start-btn" type="button">✨ 点击开启声画演出</button>
+      <div class="start-sub">建议关闭手机侧边静音键并调大音量，沉浸体验专属星辰声画 🔊</div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TAU = Math.PI * 2;
+      const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+      const easeOutQuart = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 4);
+      const easeInOutCubic = (t) => {
+        const x = clamp(t, 0, 1);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+
+      /* 3D Vector Utilities */
+      const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const vNorm = (a) => {
+        const l = Math.hypot(a[0], a[1], a[2]) || 1e-6;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      };
+      const vCross = (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+      const rotX = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; };
+      const rotY = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[2] * s, p[1], p[0] * s + p[2] * c]; };
+      const rotZ = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; };
+      const rotAround = (p, piv, rz) => {
+        const q = rotZ([p[0] - piv[0], p[1] - piv[1], p[2] - piv[2]], rz);
+        return [q[0] + piv[0], q[1] + piv[1], q[2] + piv[2]];
+      };
+
+      /* Core State */
+      const state = {
+        booted: false,
+        started: false,
+        sfxOn: true,
+        musicOn: true,
+        bgmMode: 'xmas',
+        elapsed: 0,
+        lastTime: 0,
+        width: 360,
+        height: 640,
+        dpr: 1,
+        rotY: 0,
+        userRot: 0,
+        rotVelY: 0,
+        ptrX: 0,
+        ptrY: 0,
+        sPtrX: 0,
+        sPtrY: 0,
+        dragging: false,
+        dragMoved: false,
+        lastX: 0,
+        lastY: 0,
+        surfing: false,
+        poseBlend: 0,
+        targetPose: 0,
+        boyHitBox: null,
+        lastCodeKey: '',
+        lastCharCount: 0,
+        revealStep: -1,
+        stages: new Set(),
+        nextSparkSfx: 0,
+        nextTwinkleSfx: 0,
+        nextHandSpark: 0,
+        lastDragSfx: 0
+      };
+
+      /* DOM Elements */
+      const canvas = document.getElementById('sceneCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const startOverlay = document.getElementById('startOverlay');
+      const btnStartShow = document.getElementById('btnStartShow');
+      const codePanel = document.getElementById('codePanel');
+      const codeLinesEl = document.getElementById('codeLines');
+      const toolbar = document.getElementById('toolbar');
+      const btnReplay = document.getElementById('btnReplay');
+      const btnSfx = document.getElementById('btnSfx');
+      const btnMusic = document.getElementById('btnMusic');
+      const gTitle = document.getElementById('gTitle');
+      const gTo = document.getElementById('gTo');
+      const gLine1 = document.getElementById('gLine1');
+      const gLine2 = document.getElementById('gLine2');
+      const actionRow = document.getElementById('actionRow');
+      const btnWish = document.getElementById('btnWish');
+      const btnSurf = document.getElementById('btnSurf');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg, ms = 3000) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), ms);
+      }
+
+      /* Offscreen Additive Glow Sprites */
+      const sprites = {};
+      function makeRadial(size, stops) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const g = c.getContext('2d');
+        const h = size / 2;
+        const gr = g.createRadialGradient(h, h, 0, h, h, Math.max(1, h));
+        for (let i = 0; i < stops.length; i++) gr.addColorStop(stops[i][0], stops[i][1]);
+        g.fillStyle = gr;
+        g.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      function makeFlare(size, core, mid, outer) {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const g = c.getContext('2d');
+        const h = size / 2;
+        const gr = g.createRadialGradient(h, h, 0, h, h, Math.max(1, h));
+        gr.addColorStop(0, core);
+        gr.addColorStop(0.22, mid);
+        gr.addColorStop(0.55, outer);
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, size, size);
+        g.save();
+        g.translate(h, h);
+        for (let i = 0; i < 2; i++) {
+          const sg = g.createLinearGradient(-h, 0, h, 0);
+          sg.addColorStop(0, 'rgba(255,255,255,0)');
+          sg.addColorStop(0.35, mid);
+          sg.addColorStop(0.5, 'rgba(255,255,255,0.98)');
+          sg.addColorStop(0.65, mid);
+          sg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = sg;
+          g.fillRect(-h, -1.4, size, 2.8);
+          g.rotate(Math.PI / 2);
+        }
+        g.restore();
+        return c;
+      }
+
+      function initSprites() {
+        sprites.pinkWhite = makeRadial(64, [[0, 'rgba(255,255,255,1)'], [0.22, 'rgba(255,232,246,0.92)'], [0.52, 'rgba(255,152,210,0.36)'], [1, 'rgba(255,90,175,0)']]);
+        sprites.pinkSoft  = makeRadial(64, [[0, 'rgba(255,246,252,0.98)'], [0.24, 'rgba(255,168,215,0.86)'], [0.56, 'rgba(240,86,168,0.30)'], [1, 'rgba(180,35,115,0)']]);
+        sprites.pinkDeep  = makeRadial(64, [[0, 'rgba(255,220,240,0.95)'], [0.26, 'rgba(235,95,172,0.74)'], [0.6, 'rgba(175,42,128,0.24)'], [1, 'rgba(110,16,85,0)']]);
+        sprites.blushGold = makeRadial(64, [[0, 'rgba(255,253,245,1)'], [0.25, 'rgba(255,218,195,0.86)'], [0.56, 'rgba(255,152,182,0.30)'], [1, 'rgba(255,100,150,0)']]);
+        sprites.goldCrown = makeRadial(64, [[0, 'rgba(255,255,246,1)'], [0.26, 'rgba(255,220,130,0.94)'], [0.58, 'rgba(255,150,82,0.38)'], [1, 'rgba(215,90,30,0)']]);
+        sprites.seaCyan   = makeRadial(64, [[0, 'rgba(245,255,255,1)'], [0.25, 'rgba(125,234,255,0.90)'], [0.58, 'rgba(52,165,245,0.34)'], [1, 'rgba(20,88,190,0)']]);
+        sprites.flarePink = makeFlare(128, 'rgba(255,255,255,1)', 'rgba(255,180,224,0.66)', 'rgba(245,88,175,0.16)');
+      }
+
+      /* Synchronized `for_qiqi.js` Script */
+      const CODE_LINES = [
+        { ln: 1,  txt: '// 12.25 · Starry Eve',            s: 0.20,  e: 0.85 },
+        { ln: 2,  txt: 'const tree = new Pine("pink");',   s: 0.90,  e: 1.65 },
+        { ln: 3,  txt: 'const light = gift.open();',       s: 1.85,  e: 2.75 },
+        { ln: 4,  txt: 'await light.spiral();',            s: 3.15,  e: 4.05 },
+        { ln: 5,  txt: 'const dust = light.scatter();',    s: 5.35,  e: 6.25 },
+        { ln: 6,  txt: 'await dust.gather();',             s: 7.35,  e: 8.15 },
+        { ln: 7,  txt: 'tree.formFrom(dust);',             s: 8.95,  e: 9.85 },
+        { ln: 8,  txt: 'await dust.trace(ribbon);',        s: 11.35, e: 12.20 },
+        { ln: 9,  txt: 'tree.tip = heart(dust);',          s: 12.85, e: 13.60 },
+        { ln: 10, txt: 'if (today === "12.25") {',         s: 14.00, e: 14.50, hl: true },
+        { ln: 11, txt: '  const boy = surfer("祺祺");',     s: 14.55, e: 15.18, hl: true },
+        { ln: 12, txt: '  celebrate(boy, "生日快乐 ✨");',   s: 15.20, e: 15.82, hl: true },
+        { ln: 13, txt: '}',                                s: 15.85, e: 15.95, hl: true }
+      ];
+
+      function formatCodeHTML(s) {
+        if (!s) return '';
+        const esc = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        if (esc.startsWith('//')) return '<span class="tk-c">' + esc + '</span>';
+        return esc
+          .replace(/("[^"]*")/g, '<span class="tk-s">$1</span>')
+          .replace(/\b(const|new|await|if)\b/g, '<span class="tk-k">$1</span>')
+          .replace(/\b(surfer)\b/g, '<span class="tk-b">$1</span>')
+          .replace(/\b(celebrate)\b/g, '<span class="tk-g">$1</span>')
+          .replace(/\b(Pine|open|spiral|scatter|gather|formFrom|trace|heart)\b/g, '<span class="tk-f">$1</span>');
+      }
+
+      /* Scene Particle Arrays */
+      const TREE_H = 1.88;
+      const BASE_R = 0.80;
+      const TREE_END_X = -0.46;
+      const BOY_END_X = 0.54;
+
+      const scene = {
+        tree: [],
+        ribbon: [],
+        heart: [],
+        ground: [],
+        snow: [],
+        boy: [],
+        waveSpray: [],
+        boyKP: null
+      };
+      const sparks = [];
+      const meteors = [];
+
+      function sampleLimb(A, B, rA, rB, u, th, shell) {
+        const ax = vSub(B, A);
+        const dir = vNorm(ax);
+        const ref = Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        const e1 = vNorm(vCross(dir, ref));
+        const e2 = vNorm(vCross(dir, e1));
+        const r = lerp(rA, rB, u) * shell;
+        const c = Math.cos(th), s = Math.sin(th);
+        return {
+          pos: [
+            A[0] + ax[0] * u + (e1[0] * c + e2[0] * s) * r,
+            A[1] + ax[1] * u + (e1[1] * c + e2[1] * s) * r,
+            A[2] + ax[2] * u + (e1[2] * c + e2[2] * s) * r
+          ],
+          nrm: vNorm([e1[0] * c + e2[0] * s, e1[1] * c + e2[1] * s, e1[2] * c + e2[2] * s])
+        };
+      }
+
+      function boardHalfW(v) {
+        return v >= 0
+          ? 0.19 * Math.pow(Math.max(0, 1 - Math.pow(v, 1.55)), 0.72)
+          : 0.19 * (1 - 0.55 * Math.pow(-v, 1.75));
+      }
+
+      function xformBoard(lp, ln, standMode) {
+        let p = [lp[0], lp[1], lp[2]], n = [ln[0], ln[1], ln[2]];
+        if (standMode) {
+          p = rotZ(rotY(p, -0.44), 0.15);
+          n = rotZ(rotY(n, -0.44), 0.15);
+          p[0] += 0.25; p[1] += 0.78; p[2] += 0.02;
+        } else {
+          p = rotX(rotZ(rotY(rotX(p, -Math.PI / 2), -0.88), 0.15), -0.13);
+          n = rotX(rotZ(rotY(rotX(n, -Math.PI / 2), -0.88), 0.15), -0.13);
+          p[0] += 0.01; p[1] += 0.26; p[2] += 0.04;
+        }
+        return { pos: p, nrm: vNorm(n) };
+      }
+
+      function buildScene() {
+        scene.tree.length = 0;
+        scene.ribbon.length = 0;
+        scene.heart.length = 0;
+        scene.ground.length = 0;
+        scene.snow.length = 0;
+        scene.boy.length = 0;
+        scene.waveSpray.length = 0;
+
+        // 1) 15-Tier Pink Stardust Pine Tree (~3,000 particles)
+        const TIERS = 15;
+        for (let i = 0; i < 3000; i++) {
+          const u = Math.pow(Math.random(), 0.78);
+          const tf = u * TIERS;
+          const ti = Math.floor(tf);
+          const frac = tf - ti;
+          const coneR = BASE_R * Math.pow(1 - u * 0.965, 1.06);
+          const swell = 0.74 + 0.34 * (1 - Math.pow(frac, 1.35));
+          const radT = Math.pow(Math.random(), 0.44);
+          const ang = Math.random() * TAU;
+          const lobes = 5 + Math.floor((1 - u) * 7);
+          const lobeMod = 0.88 + 0.14 * Math.cos(ang * lobes + ti * 1.4);
+          const r = coneR * swell * radT * lobeMod;
+          const droop = Math.pow(radT, 1.9) * (0.092 * (1 - u * 0.65));
+          const ty = 0.05 + u * TREE_H - droop + (Math.random() - 0.5) * 0.032;
+          const tx = Math.cos(ang) * r;
+          const tz = Math.sin(ang) * r;
+
+          const arm = Math.floor(Math.random() * 3) * (TAU / 3);
+          const nebR = 0.12 + Math.pow(Math.random(), 0.62) * 1.42;
+          const swirlA = arm + nebR * 2.8 + (Math.random() - 0.5) * 1.25;
+          const nebY = 0.12 + (Math.random() - 0.5) * 0.22 * (1 - nebR * 0.35);
+          const gatR = Math.pow(Math.random(), 0.55) * 0.46;
+
+          let spr = sprites.pinkSoft;
+          const rnd = Math.random();
+          if (radT > 0.84 && rnd < 0.55) spr = sprites.pinkWhite;
+          else if (rnd < 0.12) spr = sprites.blushGold;
+          else if (radT < 0.52 && rnd < 0.62) spr = sprites.pinkDeep;
+
+          scene.tree.push({
+            tx, ty, tz,
+            nrm: vNorm([Math.cos(ang), 0.25, Math.sin(ang)]),
+            u, nebR, swirlA, nebY,
+            gatR, gatA: swirlA + 1.8, gatY: 0.24 + (Math.random() - 0.5) * 0.2,
+            spr,
+            sz: (radT > 0.85 ? 2.05 : 1.45) + Math.random() * 2.3,
+            twSpd: 1.6 + Math.random() * 4.0,
+            twPh: Math.random() * TAU,
+            delay: u * 0.58 + Math.random() * 0.14,
+            spark: Math.random() < 0.05
+          });
+        }
+
+        // 2) 5.4-Turn Spiral Ribbon (~440 particles)
+        for (let i = 0; i < 440; i++) {
+          const p = i / 439;
+          const th = p * 5.4 * TAU - 0.6;
+          const r = BASE_R * Math.pow(1 - p * 0.95, 1.03) + 0.045 + (Math.random() - 0.5) * 0.042;
+          scene.ribbon.push({
+            p,
+            x: Math.cos(th) * r,
+            y: 0.06 + p * (TREE_H - 0.04) + (Math.random() - 0.5) * 0.03,
+            z: Math.sin(th) * r,
+            nrm: vNorm([Math.cos(th), 0.15, Math.sin(th)]),
+            sz: 2.5 + Math.random() * 2.8,
+            ph: Math.random() * TAU,
+            spr: Math.random() < 0.5 ? sprites.pinkWhite : sprites.pinkSoft
+          });
+        }
+
+        // 3) 3D Beating Heart Topper (~240 particles)
+        const hCY = TREE_H + 0.16;
+        const hSc = 0.0084;
+        for (let i = 0; i < 240; i++) {
+          const t = Math.random() * TAU;
+          const eb = Math.random() < 0.68 ? (0.86 + Math.random() * 0.18) : Math.pow(Math.random(), 0.45);
+          scene.heart.push({
+            hx: 16 * Math.pow(Math.sin(t), 3) * hSc * eb,
+            hy: (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * hSc * eb,
+            hz: (Math.random() - 0.5) * 0.07,
+            cy: hCY,
+            sx: (Math.random() - 0.5) * 0.46,
+            sy: TREE_H - 0.24 + Math.random() * 0.2,
+            sz0: (Math.random() - 0.5) * 0.46,
+            sz: 1.9 + Math.random() * 2.2,
+            ph: Math.random() * TAU,
+            spr: Math.random() < 0.45 ? sprites.pinkWhite : sprites.pinkSoft
+          });
+        }
+
+        // 4) Ground Stardust Pool & Drifting Snow
+        for (let i = 0; i < 420; i++) {
+          const a = Math.random() * TAU;
+          const r = 0.14 + Math.pow(Math.random(), 0.72) * 1.32;
+          scene.ground.push({
+            x: Math.cos(a) * r, y: -0.02 + (Math.random() - 0.5) * 0.025, z: Math.sin(a) * r,
+            r, sz: 1.35 + Math.random() * 2.1, ph: Math.random() * TAU,
+            spr: Math.random() < 0.35 ? sprites.pinkWhite : sprites.pinkDeep
+          });
+        }
+        for (let i = 0; i < 150; i++) {
+          scene.snow.push({
+            x: Math.random(), y: Math.random(),
+            vy: 0.012 + Math.random() * 0.028, vx: (Math.random() - 0.5) * 0.01,
+            sz: 0.7 + Math.random() * 1.9, ph: Math.random() * TAU, br: Math.random() < 0.22
+          });
+        }
+
+        // 5) 3D Particle Surfer Boy (~1,580 particles, scaled ~0.95 world units tall beside 1.88m tree)
+        const BS = 0.62;
+        const S1 = {
+          head: [-0.10, 1.33, 0.02], pelvis: [-0.10, 0.75, 0],
+          rSh: [-0.23, 1.13, 0.01], rEl: [-0.40, 1.24, 0.05], rWr: [-0.46, 1.45, 0.10], rHd: [-0.47, 1.52, 0.12],
+          lSh: [ 0.03, 1.13, 0.01], lEl: [ 0.13, 0.98, 0.05], lWr: [ 0.19, 0.92, 0.09], lHd: [ 0.22, 0.91, 0.10],
+          rHp: [-0.17, 0.74, 0], rKn: [-0.20, 0.42, 0.02], rAn: [-0.22, 0.08, 0],
+          lHp: [-0.03, 0.74, 0], lKn: [ 0.00, 0.42, 0.03], lAn: [ 0.03, 0.08, 0.01]
+        };
+        const S2 = {
+          head: [-0.03, 1.15, 0.05], neck: [-0.04, 1.01, 0.03], pelvis: [-0.06, 0.63, -0.02],
+          rSh: [-0.18, 0.96, -0.03], rEl: [-0.36, 1.02, -0.14], rWr: [-0.53, 1.09, -0.22], rHd: [-0.59, 1.12, -0.25],
+          lSh: [ 0.08, 0.97, 0.05],  lEl: [ 0.25, 0.99, 0.17],  lWr: [ 0.42, 1.04, 0.28],  lHd: [ 0.48, 1.06, 0.32],
+          rHp: [-0.15, 0.62, -0.06], rKn: [-0.26, 0.44, -0.06], rAn: [-0.22, 0.24, -0.12],
+          lHp: [ 0.03, 0.63, 0.03],  lKn: [ 0.18, 0.49, 0.16],  lAn: [ 0.19, 0.30, 0.15]
+        };
+        scene.boyKP = {
+          rSh: [S1.rSh[0] * BS, S1.rSh[1] * BS, S1.rSh[2] * BS],
+          rEl: [S1.rEl[0] * BS, S1.rEl[1] * BS, S1.rEl[2] * BS],
+          rHd: [S1.rHd[0] * BS, S1.rHd[1] * BS, S1.rHd[2] * BS]
+        };
+
+        const addBoyPt = (p1, n1, p2, n2, spr, grp, sz, al, spk) => {
+          const q1 = [p1[0] * BS, p1[1] * BS, p1[2] * BS];
+          const q2 = [p2[0] * BS, p2[1] * BS, p2[2] * BS];
+          scene.boy.push({
+            p1: q1, n1: n1 || [0, 0, 1], p2: q2, n2: n2 || [0, 0, 1],
+            spr, grp: grp || 'body', sz: sz || 1.5, al: al || 0.92,
+            ph: Math.random() * TAU, tw: 1.8 + Math.random() * 3.2,
+            spk: Boolean(spk),
+            dly: clamp((q1[1] / 0.98) * 0.46 + Math.random() * 0.14, 0, 0.65),
+            vA: Math.random() * TAU, vR: 0.12 + Math.random() * 0.28,
+            arcH: 0.14 + Math.random() * 0.38
+          });
+        };
+
+        // Head & Eyes (135)
+        const hR = 0.126;
+        for (let i = 0; i < 125; i++) {
+          const phi = Math.acos(1 - 2 * ((i + 0.5) / 125));
+          const th = i * 2.39996;
+          const sh = 0.92 + 0.08 * Math.random();
+          const nx = Math.sin(phi) * Math.cos(th), ny = Math.cos(phi), nz = Math.sin(phi) * Math.sin(th);
+          const lp = [nx * hR * sh, ny * hR * 1.05 * sh, nz * hR * 0.98 * sh];
+          addBoyPt(vAdd(S1.head, rotZ(lp, -0.06)), [nx, ny, nz], vAdd(S2.head, rotY(lp, -0.35)), rotY([nx, ny, nz], -0.35), sprites.blushGold, 'body', 1.4, 0.9);
+        }
+        [-0.044, 0.044].forEach((ex) => {
+          for (let k = 0; k < 5; k++) {
+            const ep = [ex + (Math.random() - 0.5) * 0.01, -0.012, hR * 0.97];
+            addBoyPt(vAdd(S1.head, ep), [0, 0, 1], vAdd(S2.head, rotY(ep, -0.35)), [0, 0, 1], sprites.goldCrown, 'body', 1.75, 1.0);
+          }
+        });
+
+        // Fluffy Short Hair (160) & 5-Point Golden Birthday Crown (80)
+        for (let L = 0; L < 16; L++) {
+          const az = (L / 16) * TAU;
+          const front = Math.sin(az) > 0.35;
+          const arc = front ? 0.42 : (0.70 + 0.16 * Math.sin(L * 1.9));
+          for (let s = 0; s < 10; s++) {
+            const t = s / 9;
+            const pol = t * arc * Math.PI * 0.58;
+            const fl = hR * (1.06 + 0.14 * Math.sin(t * Math.PI));
+            const hp = [Math.sin(pol) * Math.cos(az + 0.2 * t) * fl, Math.cos(pol) * hR * 1.08 + 0.012, Math.sin(pol) * Math.sin(az + 0.2 * t) * fl];
+            addBoyPt(vAdd(S1.head, rotZ(hp, -0.06)), vNorm(hp), vAdd(S2.head, rotY(hp, -0.35)), vNorm(hp), sprites.pinkSoft, 'body', 1.45, 0.94);
+          }
+        }
+        for (let i = 0; i < 80; i++) {
+          const a = (i / 80) * TAU;
+          const wv = Math.pow(0.5 + 0.5 * Math.cos(a * 5), 1.5);
+          const hf = (i % 3 === 0) ? 0.08 * Math.random() : Math.random();
+          const rad = 0.074 * (1 + 0.15 * hf * wv);
+          const cp = rotZ([Math.cos(a) * rad, hR * 1.13 + hf * (0.024 + 0.060 * wv), Math.sin(a) * rad], -0.16);
+          const tip = hf > 0.82 && wv > 0.7;
+          addBoyPt(vAdd(S1.head, cp), [Math.cos(a), 0.35, Math.sin(a)], vAdd(S2.head, rotY(cp, -0.35)), [Math.cos(a), 0.35, Math.sin(a)], sprites.goldCrown, 'body', tip ? 2.3 : 1.65, 1.0, tip);
+        }
+
+        // Torso T-Shirt (190) + Arms (180) + Sea-Cyan Surf Shorts & Legs (220)
+        for (let i = 0; i < 190; i++) {
+          const u = Math.random(), th = Math.random() * TAU, sh = 0.9 + 0.1 * Math.random();
+          const wx = (0.112 + 0.035 * Math.sin(u * Math.PI * 0.85)) * sh;
+          const dz = (0.074 + 0.016 * Math.sin(u * Math.PI * 0.8)) * sh;
+          const lx = Math.cos(th) * wx, lz = Math.sin(th) * dz;
+          const nrm = vNorm([Math.cos(th), 0.08, Math.sin(th)]);
+          const p1 = [S1.pelvis[0] + lx, lerp(0.77, 1.15, u), lz];
+          const sp2 = [lerp(S2.pelvis[0], S2.neck[0], u), lerp(S2.pelvis[1] + 0.03, S2.neck[1] - 0.02, u), lerp(S2.pelvis[2], S2.neck[2], u)];
+          const trim = u < 0.05 || u > 0.94;
+          addBoyPt(p1, nrm, vAdd(sp2, rotY([lx, 0, lz], -0.32)), nrm, trim ? sprites.goldCrown : (i % 2 === 0 ? sprites.pinkWhite : sprites.pinkSoft), 'body', trim ? 1.7 : 1.4, 0.9);
+        }
+
+        [true, false].forEach((isR) => {
+          const sh1 = isR ? S1.rSh : S1.lSh, el1 = isR ? S1.rEl : S1.lEl, wr1 = isR ? S1.rWr : S1.lWr, hd1 = isR ? S1.rHd : S1.lHd;
+          const sh2 = isR ? S2.rSh : S2.lSh, el2 = isR ? S2.rEl : S2.lEl, wr2 = isR ? S2.rWr : S2.lWr, hd2 = isR ? S2.rHd : S2.lHd;
+          for (let i = 0; i < 90; i++) {
+            const seg = Math.random(), th = Math.random() * TAU;
+            let a1, a2, grp = 'body', spr = sprites.blushGold;
+            if (seg < 0.42) {
+              const u = seg / 0.42;
+              a1 = sampleLimb(sh1, el1, 0.055, 0.042, u, th, 0.94);
+              a2 = sampleLimb(sh2, el2, 0.055, 0.042, u, th, 0.94);
+              if (u < 0.65) spr = u > 0.56 ? sprites.seaCyan : sprites.pinkWhite;
+              if (isR) grp = 'waveUp';
+            } else {
+              const u = (seg - 0.42) / 0.58;
+              a1 = sampleLimb(el1, u < 0.78 ? wr1 : hd1, 0.035, 0.024, u < 0.78 ? u / 0.78 : (u - 0.78) / 0.22, th, 0.94);
+              a2 = sampleLimb(el2, u < 0.78 ? wr2 : hd2, 0.035, 0.024, u < 0.78 ? u / 0.78 : (u - 0.78) / 0.22, th, 0.94);
+              if (isR) grp = 'waveFore';
+            }
+            addBoyPt(a1.pos, a1.nrm, a2.pos, a2.nrm, spr, grp, 1.35, 0.9);
+          }
+        });
+
+        [true, false].forEach((isR) => {
+          const hp1 = isR ? S1.rHp : S1.lHp, kn1 = isR ? S1.rKn : S1.lKn, an1 = isR ? S1.rAn : S1.lAn;
+          const hp2 = isR ? S2.rHp : S2.lHp, kn2 = isR ? S2.rKn : S2.lKn, an2 = isR ? S2.rAn : S2.lAn;
+          for (let i = 0; i < 110; i++) {
+            const seg = Math.random(), th = Math.random() * TAU;
+            if (seg < 0.54) {
+              const u = seg / 0.54;
+              const l1 = sampleLimb(hp1, kn1, 0.068, 0.060, u, th, 0.94);
+              const l2 = sampleLimb(hp2, kn2, 0.068, 0.060, u, th, 0.94);
+              const stripe = Math.abs(Math.cos(th) - (isR ? -1 : 1)) < 0.16 || u > 0.86;
+              addBoyPt(l1.pos, l1.nrm, l2.pos, l2.nrm, stripe ? sprites.goldCrown : sprites.seaCyan, 'body', stripe ? 1.6 : 1.4, 0.92);
+            } else {
+              const u = (seg - 0.54) / 0.46;
+              const l1 = sampleLimb(kn1, an1, 0.042, 0.028, u, th, 0.94);
+              const l2 = sampleLimb(kn2, an2, 0.042, 0.028, u, th, 0.94);
+              addBoyPt(l1.pos, l1.nrm, l2.pos, l2.nrm, sprites.blushGold, 'body', 1.3, 0.9);
+            }
+          }
+        });
+
+        // Pointed 3D Surfboard (395 particles: Sea-Cyan Rails, Gold Stringer & Chevron, Pink-White Deck, Tail Fin)
+        const BL = 0.78;
+        for (let i = 0; i < 140; i++) {
+          const side = i < 70 ? 1 : -1;
+          const v = -1 + ((i % 70) / 69) * 2;
+          const hw = boardHalfW(v);
+          const rk = (v > 0.25 ? Math.pow(v - 0.25, 2) * 0.11 : 0);
+          const b1 = xformBoard([side * hw, v * BL, rk], [side * 0.85, 0.1, 0.45], true);
+          const b2 = xformBoard([side * hw, v * BL, rk], [side * 0.85, 0.1, 0.45], false);
+          addBoyPt(b1.pos, b1.nrm, b2.pos, b2.nrm, i % 3 === 0 ? sprites.goldCrown : sprites.seaCyan, 'board', 1.75, 0.98, i % 12 === 0);
+        }
+        for (let i = 0; i < 55; i++) {
+          const v = -0.96 + (i / 54) * 1.92;
+          const rk = (v > 0.25 ? Math.pow(v - 0.25, 2) * 0.11 : 0) + 0.018;
+          const b1 = xformBoard([0, v * BL, rk], [0, 0, 1], true);
+          const b2 = xformBoard([0, v * BL, rk], [0, 0, 1], false);
+          addBoyPt(b1.pos, b1.nrm, b2.pos, b2.nrm, sprites.goldCrown, 'board', 1.55, 0.96);
+        }
+        for (let i = 0; i < 180; i++) {
+          const v = -0.96 + Math.random() * 1.92;
+          const u = Math.random() * 2 - 1;
+          const hw = boardHalfW(v);
+          const face = Math.random() < 0.72 ? 1 : -1;
+          const rk = (v > 0.25 ? Math.pow(v - 0.25, 2) * 0.11 : 0) + face * 0.018 * Math.sqrt(Math.max(0, 1 - u * u));
+          const chev = v - Math.abs(u) * 0.24;
+          let spr = sprites.pinkWhite;
+          if (Math.abs(chev - 0.22) < 0.055) spr = sprites.goldCrown;
+          else if (Math.abs(chev - 0.04) < 0.05) spr = sprites.seaCyan;
+          const b1 = xformBoard([u * hw * 0.94, v * BL, rk], [u * 0.2, 0, face], true);
+          const b2 = xformBoard([u * hw * 0.94, v * BL, rk], [u * 0.2, 0, face], false);
+          addBoyPt(b1.pos, b1.nrm, b2.pos, b2.nrm, spr, 'board', spr === sprites.pinkWhite ? 1.3 : 1.75, 0.86);
+        }
+        for (let i = 0; i < 20; i++) {
+          const fh = Math.random();
+          const v = -0.82 - fh * 0.06;
+          const b1 = xformBoard([0, v * BL, -0.02 - fh * 0.085], [1, 0, -0.3], true);
+          const b2 = xformBoard([0, v * BL, -0.02 - fh * 0.085], [1, 0, -0.3], false);
+          addBoyPt(b1.pos, b1.nrm, b2.pos, b2.nrm, sprites.seaCyan, 'board', 1.5, 0.94);
+        }
+
+        // Shoreline Ripples (Pose A) <-> 440-Particle 3D Curling Ocean Wave (Pose B)
+        for (let i = 0; i < 440; i++) {
+          const a = Math.random() * TAU;
+          const rr = 0.16 + (i % 3) * 0.18 + (Math.random() - 0.5) * 0.07;
+          const p1 = [Math.cos(a) * rr + 0.04, 0.015, Math.sin(a) * rr];
+
+          const uw = Math.random(), vw = Math.random();
+          const cTh = -0.35 + vw * 2.55;
+          const span = (uw - 0.5) * 1.48;
+          const cR = 0.40 - 0.09 * vw;
+          const wx = -0.20 - Math.cos(cTh) * cR + span * 0.38;
+          const wy = Math.max(-0.02, 0.12 + Math.sin(cTh) * cR * (0.75 + 0.35 * (1 - uw)));
+          const wz = span * 0.72 - Math.cos(cTh) * 0.16;
+          const lip = vw > 0.76;
+          addBoyPt(p1, [0, 1, 0], [wx, wy, wz], vNorm([Math.cos(cTh), Math.sin(cTh), 0.3]), lip ? sprites.pinkWhite : sprites.seaCyan, 'wave', lip ? 1.9 : 1.4, lip ? 0.95 : 0.76, lip && i % 7 === 0);
+        }
+
+        for (let i = 0; i < 48; i++) {
+          scene.waveSpray.push({ life: Math.random(), spd: 0.6 + Math.random() * 0.6, x0: -0.1 + (Math.random() - 0.5) * 0.22, vx: -0.28 - Math.random() * 0.35, vy: 0.2 + Math.random() * 0.32, vz: (Math.random() - 0.5) * 0.32, sz: 1.3 + Math.random() * 1.3 });
+        }
+      }
+
+      /* Zero-Overlap Responsive Camera Framing */
+      function getCamera(t) {
+        const W = state.width, H = state.height;
+        const narrow = W < 860;
+        const shift = easeInOutCubic(clamp((t - 14.0) / 1.6, 0, 1));
+        const topRes = 56;
+        const botRes = narrow ? 172 : 158;
+        const availH = Math.max(180, H - topRes - botRes);
+
+        const spanW = lerp(1.56, 2.22, shift);
+        const spanH = 2.18;
+        const kW = (W * (narrow ? 0.90 : 0.68)) / spanW;
+        const kH = (availH * 0.91) / spanH;
+        const k = Math.min(kW, kH);
+        const camDist = 4.85;
+        const midY = topRes + availH * 0.50;
+
+        return {
+          cx: W * lerp(0.50, 0.485, shift),
+          cy: midY + lerp(1.05, 1.01, shift) * k,
+          scale: k * camDist,
+          camDist,
+          pitch: 0.09 + state.sPtrY * 0.04,
+          pMod: narrow ? lerp(0.84, 0.79, shift) : lerp(0.98, 0.93, shift),
+          shift
+        };
+      }
+
+      function project(x, y, z, cam, nrm) {
+        const ry = state.rotY + state.sPtrX * 0.15;
+        const cY = Math.cos(ry), sY = Math.sin(ry);
+        const rx = x * cY - z * sY;
+        const rz = x * sY + z * cY;
+        const py = y - 0.82;
+        const cX = Math.cos(cam.pitch), sX = Math.sin(cam.pitch);
+        const yR = py * cX - rz * sX + 0.82;
+        const zR = py * sX + rz * cX;
+        const depth = cam.camDist - zR;
+        if (depth <= 0.25) return null;
+        let facing = 1;
+        if (nrm) {
+          const nz = nrm[0] * sY + nrm[2] * cY;
+          facing = nrm[1] * sX + nz * cX;
+        }
+        const fov = cam.scale / depth;
+        return { sx: cam.cx + rx * fov, sy: cam.cy - yR * fov, fov, facing };
+      }
+
+      /* Safe Web Audio Synthesizer & Music Box */
+      const audio = {
+        ctx: null, sfxBus: null, bgmBus: null, revSend: null, noiseBuf: null, bgmTimer: null, step: 0,
+        scale: [72, 74, 76, 78, 79, 81, 83, 84, 86, 88, 91, 93, 96],
+        xmasNotes: [
+          [62, 1, null], [67, 1, 55], [67, 0.5, null], [69, 0.5, null], [67, 0.5, null], [66, 0.5, null],
+          [64, 1, 52], [64, 1, null], [64, 1, null], [69, 1, 57], [69, 0.5, null], [71, 0.5, null],
+          [69, 0.5, null], [67, 0.5, null], [66, 1, 54], [62, 1.5, null]
+        ],
+        bdayNotes: [
+          [62, 0.7, null], [62, 0.35, null], [64, 1.05, 55], [62, 1.05, 59], [67, 1.05, 60], [66, 1.95, 57],
+          [62, 0.7, null], [62, 0.35, null], [64, 1.05, 57], [62, 1.05, 54], [69, 1.05, 60], [67, 1.95, 59],
+          [62, 0.7, null], [62, 0.35, null], [74, 1.1, 59],  [71, 1.05, 55], [67, 1.05, 60], [66, 1.05, 57], [64, 1.9, 52],
+          [72, 0.7, 60],   [72, 0.35, null], [71, 1.05, 59], [67, 1.05, 55], [69, 1.1, 57],  [67, 2.2, 55]
+        ],
+        m2f(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+        init() {
+          try {
+            if (navigator.audioSession) navigator.audioSession.type = 'playback';
+          } catch (e) {}
+          try {
+            if (this.ctx) {
+              if (this.ctx.state === 'suspended') this.ctx.resume();
+              return;
+            }
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            const master = this.ctx.createGain();
+            master.gain.value = 0.85;
+            master.connect(this.ctx.destination);
+
+            this.sfxBus = this.ctx.createGain();
+            this.bgmBus = this.ctx.createGain();
+            this.sfxBus.gain.value = state.sfxOn ? 0.82 : 0;
+            this.bgmBus.gain.value = state.musicOn ? 0.28 : 0;
+            this.sfxBus.connect(master);
+            this.bgmBus.connect(master);
+
+            const rate = this.ctx.sampleRate;
+            const len = Math.floor(rate * 2.1);
+            const imp = this.ctx.createBuffer(2, len, rate);
+            for (let c = 0; c < 2; c++) {
+              const d = imp.getChannelData(c);
+              for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7);
+            }
+            const conv = this.ctx.createConvolver();
+            conv.buffer = imp;
+            this.revSend = this.ctx.createGain();
+            this.revSend.gain.value = 0.36;
+            this.revSend.connect(conv);
+            conv.connect(master);
+
+            const nLen = Math.floor(rate * 2.2);
+            this.noiseBuf = this.ctx.createBuffer(1, nLen, rate);
+            const nd = this.noiseBuf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < nLen; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + w * 0.05;
+              b1 = 0.985 * b1 + w * 0.09;
+              b2 = 0.950 * b2 + w * 0.15;
+              nd[i] = (b0 + b1 + b2 + w * 0.2) * 0.14;
+            }
+          } catch (e) {}
+        },
+        syncVol() {
+          try {
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            this.sfxBus.gain.setTargetAtTime(state.sfxOn ? 0.82 : 0, now, 0.03);
+            this.bgmBus.gain.setTargetAtTime(state.musicOn ? 0.28 : 0, now, 0.05);
+          } catch (e) {}
+        },
+        ready() { return Boolean(this.ctx && state.started && state.sfxOn && this.ctx.state === 'running'); },
+        tick() {
+          try {
+            if (!this.ready()) return;
+            const now = this.ctx.currentTime;
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(1700 + Math.random() * 500, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(0.025, now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+            o.connect(g); g.connect(this.sfxBus);
+            o.start(now); o.stop(now + 0.05);
+          } catch (e) {}
+        },
+        chime(freq, vol = 0.12, dur = 0.72) {
+          try {
+            if (!this.ready()) return;
+            const now = this.ctx.currentTime;
+            const f = freq || clamp(this.m2f(this.scale[Math.floor(Math.random() * this.scale.length)] + 12), 1900, 5600);
+            const c = this.ctx.createOscillator(), m = this.ctx.createOscillator();
+            const mg = this.ctx.createGain(), eg = this.ctx.createGain();
+            c.type = 'sine'; c.frequency.setValueAtTime(f, now);
+            m.type = 'sine'; m.frequency.setValueAtTime(f * 2.756, now);
+            mg.gain.setValueAtTime(f * 0.38, now);
+            mg.gain.exponentialRampToValueAtTime(1, now + dur * 0.35);
+            eg.gain.setValueAtTime(0.0001, now);
+            eg.gain.exponentialRampToValueAtTime(vol, now + 0.006);
+            eg.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            m.connect(mg); mg.connect(c.frequency);
+            c.connect(eg); eg.connect(this.sfxBus); eg.connect(this.revSend);
+            c.start(now); m.start(now);
+            c.stop(now + dur + 0.04); m.stop(now + dur + 0.04);
+          } catch (e) {}
+        },
+        whoosh(f0, f1, dur, vol = 0.13) {
+          try {
+            if (!this.ready() || !this.noiseBuf) return;
+            const now = this.ctx.currentTime;
+            const s = this.ctx.createBufferSource();
+            s.buffer = this.noiseBuf; s.loop = true;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass'; bp.Q.value = 3.4;
+            bp.frequency.setValueAtTime(f0, now);
+            bp.frequency.exponentialRampToValueAtTime(f1, now + dur);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.exponentialRampToValueAtTime(vol, now + dur * 0.35);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            s.connect(bp); bp.connect(g); g.connect(this.sfxBus); g.connect(this.revSend);
+            s.start(now); s.stop(now + dur + 0.05);
+          } catch (e) {}
+        },
+        arp(notes, gap = 65, vol = 0.11) {
+          notes.forEach((m, i) => setTimeout(() => this.chime(this.m2f(m + 12), vol, 1.05), i * gap));
+        },
+        playBgmVoice(midi, vol) {
+          try {
+            if (!this.ctx || !state.musicOn || this.ctx.state !== 'running') return;
+            const now = this.ctx.currentTime;
+            const f = this.m2f(midi);
+            const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator();
+            const g1 = this.ctx.createGain(), g2 = this.ctx.createGain();
+            o1.type = 'sine'; o1.frequency.setValueAtTime(f, now);
+            o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, now);
+            g1.gain.setValueAtTime(0.0001, now);
+            g1.gain.linearRampToValueAtTime(vol, now + 0.014);
+            g1.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+            g2.gain.setValueAtTime(0.0001, now);
+            g2.gain.linearRampToValueAtTime(vol * 0.14, now + 0.01);
+            g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+            o1.connect(g1); o2.connect(g2);
+            g1.connect(this.bgmBus); g2.connect(this.bgmBus); g1.connect(this.revSend);
+            o1.start(now); o2.start(now);
+            o1.stop(now + 2.25); o2.stop(now + 0.65);
+          } catch (e) {}
+        },
+        startBgm() {
+          clearTimeout(this.bgmTimer);
+          if (!state.musicOn || !state.started) return;
+          const loop = () => {
+            if (!state.musicOn || !state.started) return;
+            const list = state.bgmMode === 'birthday' ? this.bdayNotes : this.xmasNotes;
+            const [m, beats, h] = list[this.step % list.length];
+            this.playBgmVoice(m + 12, 0.36);
+            if (h !== null) this.playBgmVoice(h + 12, 0.20);
+            this.step++;
+            this.bgmTimer = setTimeout(loop, beats * 465);
+          };
+          loop();
+        },
+        switchToBirthday() {
+          if (state.bgmMode === 'birthday') return;
+          state.bgmMode = 'birthday';
+          this.step = 0;
+          this.startBgm();
+        }
+      };
+
+      function onceStage(key, fn) {
+        if (state.stages.has(key)) return;
+        state.stages.add(key);
+        fn();
+      }
+
+      function scheduleAudio(t) {
+        if (!state.started) return;
+        if (t >= 14.0) onceStage('bday_bgm', () => audio.switchToBirthday());
+        if (!state.sfxOn) return;
+        if (t >= 1.85) onceStage('open', () => { audio.whoosh(480, 3000, 1.1, 0.14); audio.arp([72, 76, 79, 83, 86, 91], 62, 0.11); });
+        if (t >= 3.15) onceStage('spiral', () => audio.whoosh(420, 2600, 2.1, 0.12));
+        if (t >= 3.2 && t <= 5.2 && t >= state.nextSparkSfx) {
+          audio.chime(null, 0.09, 0.6);
+          state.nextSparkSfx = t + 0.11;
+        }
+        if (t >= 5.35) onceStage('scatter', () => { audio.whoosh(2600, 420, 1.5, 0.14); audio.arp([93, 88, 84, 79, 76], 90, 0.09); });
+        if (t >= 7.35) onceStage('gather', () => audio.whoosh(280, 1900, 1.4, 0.14));
+        if (t >= 8.95) onceStage('bloom', () => audio.arp([72, 76, 79, 83, 84, 88, 91, 95], 95, 0.11));
+        if (t >= 11.35) onceStage('ribbon', () => { audio.whoosh(650, 3200, 1.5, 0.11); audio.arp([74, 78, 81, 86, 90], 110, 0.1); });
+        if (t >= 12.85) onceStage('heart', () => audio.arp([76, 79, 84, 88, 91], 52, 0.13));
+        if (t >= 14.05) onceStage('surfer', () => { audio.whoosh(360, 2500, 1.5, 0.14); audio.arp([67, 71, 74, 79, 83, 86, 91, 95], 82, 0.11); });
+        if (t >= 16.5 && t >= state.nextTwinkleSfx) {
+          audio.chime(null, 0.04, 0.85);
+          state.nextTwinkleSfx = t + 1.8 + Math.random() * 2.2;
+        }
+      }
+
+      /* Interactive Sparks & 18 Wish Shooting Stars */
+      function spawnBurst(x, y, n = 22) {
+        const pal = [sprites.pinkWhite, sprites.pinkSoft, sprites.goldCrown, sprites.seaCyan];
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * TAU, sp = 42 + Math.random() * 145;
+          sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 22, life: 0, max: 0.65 + Math.random() * 0.5, sz: 5 + Math.random() * 8.5, spr: pal[i % 4] });
+        }
+      }
+
+      function launchBirthdayWish() {
+        const cam = getCamera(state.elapsed);
+        const tx = TREE_END_X * cam.shift;
+        const pTree = project(tx, 2.04, 0, cam);
+        if (pTree) spawnBurst(pTree.sx, pTree.sy, 46);
+        if (cam.shift > 0.2) {
+          const pBoy = project(BOY_END_X * cam.shift, 0.92, 0.04, cam);
+          if (pBoy) spawnBurst(pBoy.sx, pBoy.sy, 42);
+        }
+        for (let i = 0; i < 18; i++) {
+          meteors.push({
+            dly: i * 0.11,
+            x: state.width * (0.04 + Math.random() * 0.62),
+            y: state.height * (0.04 + Math.random() * 0.26),
+            vx: 310 + Math.random() * 210,
+            vy: 85 + Math.random() * 80,
+            life: 0,
+            max: 0.85 + Math.random() * 0.35,
+            pts: []
+          });
+        }
+        audio.init();
+        audio.whoosh(700, 3600, 1.2, 0.12);
+        audio.arp([67, 71, 74, 78, 79, 83, 86, 90, 95], 55, 0.12);
+        showToast('✨ 生日愿望已寄向星辰，愿祺祺新的一岁天天开心 ✨', 3600);
+      }
+
+      /* Render Helpers: 3D Gift Box, Tree, Surfer Boy, Sparks */
+      function drawGiftBox(cam, t, treeX) {
+        const openP = easeOutCubic(clamp((t - 1.85) / 1.15, 0, 1));
+        const setP = easeInOutCubic(clamp((t - 8.8) / 1.8, 0, 1));
+        const bSc = lerp(0.145, 0.082, setP);
+        const bp = project(treeX, bSc * 0.72, 0, cam);
+        if (!bp) return;
+
+        const s = Math.max(2, bSc * bp.fov);
+        const bx = bp.sx, by = bp.sy;
+        const introFade = 1 - smoothstep(3.2, 5.2, t);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const haloR = s * (3.5 + openP * 2.1 * introFade);
+        ctx.globalAlpha = clamp(((0.45 + 0.55 * openP) * introFade + 0.25 * setP), 0, 0.95);
+        ctx.drawImage(sprites.pinkSoft, bx - haloR, by - haloR, haloR * 2, haloR * 2);
+
+        if (introFade > 0.02) {
+          const sw = s * (9.2 + openP * 6.8), sh = Math.max(2, s * 0.3);
+          const gr = ctx.createLinearGradient(bx - sw, by, bx + sw, by);
+          gr.addColorStop(0, 'rgba(255,110,185,0)');
+          gr.addColorStop(0.5, 'rgba(255,242,250,0.9)');
+          gr.addColorStop(1, 'rgba(255,110,185,0)');
+          ctx.globalAlpha = introFade * (0.65 + 0.35 * openP);
+          ctx.fillStyle = gr;
+          ctx.fillRect(bx - sw, by - sh * 0.5, sw * 2, sh);
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+        const w = s * 1.15, h = s * 0.86, sk = s * 0.34;
+        ctx.fillStyle = 'rgba(220,102,168,0.94)';
+        ctx.beginPath(); ctx.moveTo(bx, by + h * 0.65); ctx.lineTo(bx - w * 0.85, by + h * 0.22); ctx.lineTo(bx - w * 0.85, by - h * 0.52); ctx.lineTo(bx, by - h * 0.12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(248,162,212,0.95)';
+        ctx.beginPath(); ctx.moveTo(bx, by + h * 0.65); ctx.lineTo(bx + w * 0.85, by + h * 0.22); ctx.lineTo(bx + w * 0.85, by - h * 0.52); ctx.lineTo(bx, by - h * 0.12); ctx.closePath(); ctx.fill();
+
+        if (openP > 0.02 && introFade > 0.01) {
+          ctx.globalCompositeOperation = 'lighter';
+          const br = s * (1.2 + openP * 2.4);
+          ctx.globalAlpha = openP * introFade;
+          ctx.drawImage(sprites.flarePink, bx - br, by - h * 0.45 - br, br * 2, br * 2);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        const lidY = by - h * 0.52 - s * 0.42 * openP * (1 - setP * 0.85);
+        const lw = w * 0.93;
+        ctx.fillStyle = 'rgba(255,228,244,0.96)';
+        ctx.beginPath(); ctx.moveTo(bx, lidY - sk * 0.7); ctx.lineTo(bx + lw, lidY); ctx.lineTo(bx, lidY + sk * 0.7); ctx.lineTo(bx - lw, lidY); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      function orbPos(p) {
+        const a = -Math.PI * 0.55 + p * TAU * 2.65;
+        const r = (1.12 * Math.sin(p * Math.PI * 0.88) + 0.14) * (1 - p * 0.72);
+        return [Math.cos(a) * r, 0.12 + Math.pow(p, 0.92) * 1.94, Math.sin(a) * r];
+      }
+
+      function renderScene(t, dt) {
+        const W = state.width, H = state.height;
+        const cam = getCamera(t);
+        const pMod = cam.pMod;
+        const treeX = TREE_END_X * cam.shift;
+
+        // 1) Deep Starry Midnight Sky
+        const skyR = Math.max(10, Math.max(W, H) * 0.78);
+        const bg = ctx.createRadialGradient(W * 0.5, cam.cy - H * 0.22, 4, W * 0.5, cam.cy - H * 0.14, skyR);
+        bg.addColorStop(0, '#16081b');
+        bg.addColorStop(0.45, '#0a0510');
+        bg.addColorStop(1, '#040207');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2) Drifting Starry Snow
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < scene.snow.length; i++) {
+          const s = scene.snow[i];
+          s.y = (s.y + s.vy * dt) % 1;
+          s.x = (s.x + s.vx * dt + 1) % 1;
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.ph));
+          const r = s.sz * (s.br ? 3.0 : 2.0);
+          ctx.globalAlpha = tw * (s.br ? 0.68 : 0.36);
+          ctx.drawImage(s.br ? sprites.pinkWhite : sprites.pinkSoft, s.x * W - r, s.y * H - r, r * 2, r * 2);
+        }
+
+        // 3) Ground Stardust Pool
+        const poolA = smoothstep(8.9, 11.2, t);
+        if (poolA > 0.01) {
+          for (let i = 0; i < scene.ground.length; i++) {
+            const g = scene.ground[i];
+            const pr = project(treeX + g.x, g.y, g.z, cam);
+            if (!pr) continue;
+            const tw = 0.45 + 0.55 * Math.sin(t * 2.8 + g.ph);
+            const r = g.sz * pMod * (pr.fov / 215);
+            ctx.globalAlpha = poolA * tw * (0.28 + 0.5 * (1 - smoothstep(0.6, 1.35, g.r)));
+            ctx.drawImage(g.spr, pr.sx - r, pr.sy - r, r * 2, r * 2);
+          }
+        }
+        ctx.restore();
+
+        // 4) Gift Box
+        drawGiftBox(cam, t, treeX);
+
+        // 5) Spiral Comet Orb (3.0s - 6.1s)
+        if (t >= 3.0 && t <= 6.1) {
+          const sp = clamp((t - 3.15) / 2.1, 0, 1);
+          const fade = t < 5.35 ? 1 : 1 - smoothstep(5.35, 6.05, t);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const maxS = Math.floor(sp * 96);
+          if (maxS > 2) {
+            ctx.beginPath();
+            let st = false;
+            for (let i = 0; i <= maxS; i++) {
+              const pos = orbPos(i / 96);
+              const pr = project(pos[0], pos[1], pos[2], cam);
+              if (!pr) continue;
+              if (!st) { ctx.moveTo(pr.sx, pr.sy); st = true; } else ctx.lineTo(pr.sx, pr.sy);
+            }
+            ctx.strokeStyle = 'rgba(255,140,205,' + (0.42 * fade) + ')';
+            ctx.lineWidth = 5.5 * pMod; ctx.lineCap = 'round'; ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,242,250,' + (0.92 * fade) + ')';
+            ctx.lineWidth = 2 * pMod; ctx.stroke();
+          }
+          const hp = orbPos(sp);
+          const hpr = project(hp[0], hp[1], hp[2], cam);
+          if (hpr) {
+            const hr = 36 * pMod * (hpr.fov / 220) * fade;
+            ctx.globalAlpha = fade;
+            ctx.drawImage(sprites.flarePink, hpr.sx - hr, hpr.sy - hr, hr * 2, hr * 2);
+          }
+          ctx.restore();
+        }
+
+        // 6) Pink Stardust Nebula -> Gather -> 15-Tier Pine Tree
+        if (t >= 5.3) {
+          const scatP = easeOutQuart(clamp((t - 5.35) / 1.75, 0, 1));
+          const gathP = easeInOutCubic(clamp((t - 7.35) / 1.5, 0, 1));
+          const formB = clamp((t - 8.95) / 2.2, 0, 1);
+          const swRot = (t - 5.35) * 1.15;
+          const tSpin = cam.shift > 0 ? (t - 14.0) * 0.16 * cam.shift : 0;
+          const cTS = Math.cos(tSpin), sTS = Math.sin(tSpin);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < scene.tree.length; i++) {
+            const pt = scene.tree[i];
+            let x, y, z, nrm = null, al = 1;
+            if (t < 8.95) {
+              const cr = lerp(pt.nebR * scatP, pt.gatR, gathP);
+              const ca = pt.swirlA + swRot * (0.45 + 0.85 / (cr + 0.35));
+              x = Math.cos(ca) * cr;
+              z = Math.sin(ca) * cr;
+              y = lerp(0.18 + (1 - scatP) * 1.35, lerp(pt.nebY, pt.gatY, gathP), scatP);
+              al = smoothstep(5.3, 5.75, t) * (0.65 + 0.35 * gathP);
+            } else {
+              const lf = easeOutCubic(clamp((formB - pt.delay * 0.55) / 0.58, 0, 1));
+              const ca = pt.gatA + swRot * 0.85;
+              const tw = (1 - lf) * 2.1 + tSpin;
+              const cT = Math.cos(tw), sT = Math.sin(tw);
+              const rtx = pt.tx * cT - pt.tz * sT, rtz = pt.tx * sT + pt.tz * cT;
+              x = treeX + lerp(Math.cos(ca) * pt.gatR, rtx, lf);
+              y = lerp(pt.gatY, pt.ty, lf);
+              z = lerp(Math.sin(ca) * pt.gatR, rtz, lf);
+              nrm = [pt.nrm[0] * cTS - pt.nrm[2] * sTS, pt.nrm[1], pt.nrm[0] * sTS + pt.nrm[2] * cTS];
+              al = 0.74 + 0.26 * lf;
+            }
+            const pr = project(x, y, z, cam, nrm);
+            if (!pr) continue;
+            const shade = nrm ? (pr.facing >= 0 ? (0.84 + 0.16 * pr.facing) : (0.50 + 0.34 * (1 + pr.facing))) : 1;
+            const twk = 0.5 + 0.5 * Math.sin(t * pt.twSpd + pt.twPh);
+            const r = pt.sz * pMod * (pr.fov / 210) * (0.72 + 0.42 * twk);
+            ctx.globalAlpha = clamp(al * shade * (0.38 + 0.62 * twk), 0, 1);
+            ctx.drawImage(pt.spr, pr.sx - r, pr.sy - r, r * 2, r * 2);
+            if (pt.spark && t > 10.2 && twk > 0.92 && pr.facing > -0.15) {
+              const fr = r * 2.2;
+              ctx.globalAlpha = (twk - 0.92) * 9.5;
+              ctx.drawImage(sprites.flarePink, pr.sx - fr, pr.sy - fr, fr * 2, fr * 2);
+            }
+          }
+
+          // 7) Spiral Ribbon (11.35s+)
+          if (t >= 11.35) {
+            const rpP = easeOutCubic(clamp((t - 11.35) / 1.45, 0, 1));
+            for (let i = 0; i < scene.ribbon.length; i++) {
+              const rp = scene.ribbon[i];
+              if (rp.p > rpP) continue;
+              const rx = treeX + (rp.x * cTS - rp.z * sTS);
+              const rz = rp.x * sTS + rp.z * cTS;
+              const rn = [rp.nrm[0] * cTS - rp.nrm[2] * sTS, rp.nrm[1], rp.nrm[0] * sTS + rp.nrm[2] * cTS];
+              const pr = project(rx, rp.y, rz, cam, rn);
+              if (!pr) continue;
+              const wv = 0.55 + 0.45 * Math.sin(rp.p * 24 - t * 4.5 + rp.ph);
+              const tip = 1 + 1.3 * Math.exp(-Math.pow((rpP - rp.p) * 24, 2));
+              const r = rp.sz * tip * pMod * (pr.fov / 205);
+              ctx.globalAlpha = clamp((pr.facing >= 0 ? 1 : 0.48) * (0.48 + 0.52 * wv), 0, 1);
+              ctx.drawImage(rp.spr, pr.sx - r, pr.sy - r, r * 2, r * 2);
+            }
+          }
+
+          // 8) 3D Beating Heart Topper (12.85s+)
+          if (t >= 12.85) {
+            const hP = easeOutCubic(clamp((t - 12.85) / 1.1, 0, 1));
+            const beat = 1 + 0.055 * Math.pow(Math.max(0, Math.sin(t * 3.2)), 4) * hP;
+            const cp = project(treeX, TREE_H + 0.16, 0, cam);
+            if (cp) {
+              const gr = 42 * pMod * (cp.fov / 215) * hP * beat;
+              ctx.globalAlpha = 0.42 * hP;
+              ctx.drawImage(sprites.pinkSoft, cp.sx - gr, cp.sy - gr, gr * 2, gr * 2);
+            }
+            for (let i = 0; i < scene.heart.length; i++) {
+              const hp = scene.heart[i];
+              const pr = project(treeX + lerp(hp.sx, hp.hx * beat, hP), lerp(hp.sy, hp.cy + hp.hy * beat, hP), lerp(hp.sz0, hp.hz * beat, hP), cam);
+              if (!pr) continue;
+              const twk = 0.55 + 0.45 * Math.sin(t * 4 + hp.ph);
+              const r = hp.sz * pMod * (pr.fov / 210);
+              ctx.globalAlpha = clamp(hP * twk * 0.95, 0, 1);
+              ctx.drawImage(hp.spr, pr.sx - r, pr.sy - r, r * 2, r * 2);
+            }
+          }
+          ctx.restore();
+        }
+
+        // 9) Stage 14.0s Birthday Reversal — 3D Particle Surfer Boy!
+        if (t >= 14.0) {
+          const bt = t - 14.0;
+          const condB = clamp(bt / 1.8, 0, 1);
+          state.poseBlend = lerp(state.poseBlend, state.targetPose, 1 - Math.pow(0.0012, dt));
+          const pb = easeInOutCubic(state.poseBlend);
+          const kp = scene.boyKP;
+
+          const upAng = Math.sin(t * 5.2) * 0.11;
+          const foreAng = Math.sin(t * 5.2 - 0.35) * 0.30 + 0.06;
+          const elAnim = rotAround(kp.rEl, kp.rSh, upAng);
+          const surfBob = Math.sin(t * 3.3) * 0.022;
+          const surfRoll = Math.sin(t * 2.4) * 0.045;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
+          // Streaming stardust arc from Tree (-0.3, 0.95, 0) to Boy (+0.54, 0.5, 0)
+          if (bt < 1.45) {
+            const ap = clamp(bt / 0.95, 0, 1);
+            const af = 1 - smoothstep(0.88, 1.42, bt);
+            const steps = Math.floor(ap * 44);
+            if (steps > 2 && af > 0.01) {
+              ctx.beginPath();
+              let st = false;
+              for (let s = 0; s <= steps; s++) {
+                const f = s / 44;
+                const pr = project(lerp(-0.30, BOY_END_X, f), lerp(0.95, 0.48, f) + Math.sin(f * Math.PI) * 0.46, Math.sin(f * Math.PI) * 0.32, cam);
+                if (!pr) continue;
+                if (!st) { ctx.moveTo(pr.sx, pr.sy); st = true; } else ctx.lineTo(pr.sx, pr.sy);
+              }
+              ctx.strokeStyle = 'rgba(130,234,255,' + (0.4 * af) + ')';
+              ctx.lineWidth = 4.6 * pMod; ctx.lineCap = 'round'; ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,235,190,' + (0.88 * af) + ')';
+              ctx.lineWidth = 1.8 * pMod; ctx.stroke();
+            }
+          }
+
+          let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+          for (let i = 0; i < scene.boy.length; i++) {
+            const pt = scene.boy[i];
+            const lc = easeOutCubic(clamp((condB - pt.dly * 0.52) / 0.52, 0, 1));
+            if (lc <= 0.005) continue;
+
+            let p1 = pt.p1;
+            if (pb < 0.995) {
+              if (pt.grp === 'waveUp') p1 = rotAround(p1, kp.rSh, upAng);
+              else if (pt.grp === 'waveFore') p1 = rotAround(rotAround(p1, kp.rSh, upAng), elAnim, foreAng);
+            }
+            let p2 = pt.p2;
+            if (pb > 0.005) {
+              if (pt.grp === 'wave') {
+                p2 = [p2[0] + Math.sin(t * 3.8 + pt.ph) * 0.011, p2[1] + Math.cos(t * 3.3 + pt.p2[2] * 6) * 0.013, p2[2]];
+              } else {
+                const q = rotZ([p2[0], p2[1] - 0.18, p2[2]], surfRoll);
+                p2 = [q[0], q[1] + 0.18 + surfBob, q[2]];
+              }
+            }
+
+            const hop = Math.sin(pb * Math.PI) * 0.045;
+            let wx = BOY_END_X + lerp(p1[0], p2[0], pb);
+            let wy = lerp(p1[1], p2[1], pb) + hop;
+            let wz = lerp(p1[2], p2[2], pb);
+
+            if (lc < 1) {
+              const inv = 1 - lc;
+              const stT = clamp(lc * 1.45, 0, 1);
+              const ox = lerp(-0.30, BOY_END_X, stT);
+              const oy = lerp(0.95, wy * 0.5, stT) + Math.sin(stT * Math.PI) * pt.arcH;
+              const sa = pt.vA + inv * 4.6;
+              wx = lerp(ox + Math.cos(sa) * pt.vR * inv, wx, lc);
+              wy = lerp(oy, wy, lc);
+              wz = lerp(Math.sin(sa) * pt.vR * inv, wz, lc);
+            }
+
+            const nrm = [lerp(pt.n1[0], pt.n2[0], pb), lerp(pt.n1[1], pt.n2[1], pb), lerp(pt.n1[2], pt.n2[2], pb)];
+            const pr = project(wx, wy, wz, cam, nrm);
+            if (!pr) continue;
+
+            if (pr.sx < minX) minX = pr.sx; if (pr.sx > maxX) maxX = pr.sx;
+            if (pr.sy < minY) minY = pr.sy; if (pr.sy > maxY) maxY = pr.sy;
+
+            const shade = pr.facing >= 0 ? (0.78 + 0.22 * pr.facing) : (0.34 + 0.44 * (1 + pr.facing));
+            const twk = 0.64 + 0.36 * Math.sin(t * pt.tw + pt.ph);
+            const al = clamp(pt.al * shade * twk * lc * 0.92, 0, 1);
+            if (al < 0.02) continue;
+
+            const r = pt.sz * pMod * (pr.fov / 245) * (0.82 + 0.25 * twk);
+            ctx.globalAlpha = al;
+            ctx.drawImage(pt.spr, pr.sx - r, pr.sy - r, r * 2, r * 2);
+            if (pt.spk && lc > 0.85 && twk > 0.92 && pr.facing > -0.1) {
+              const fr = r * 2.3;
+              ctx.globalAlpha = (twk - 0.92) * 10;
+              ctx.drawImage(sprites.flarePink, pr.sx - fr, pr.sy - fr, fr * 2, fr * 2);
+            }
+          }
+
+          if (minX < maxX && condB > 0.5) {
+            state.boyHitBox = { x1: minX - 18, x2: maxX + 18, y1: minY - 18, y2: maxY + 18 };
+          }
+
+          // Waving hand mini-sparkles (Pose A)
+          if (condB >= 0.95 && pb < 0.35 && t >= state.nextHandSpark) {
+            state.nextHandSpark = t + 0.36;
+            const hLoc = rotAround(rotAround(kp.rHd, kp.rSh, upAng), elAnim, foreAng);
+            const hPr = project(BOY_END_X + hLoc[0], hLoc[1], hLoc[2], cam);
+            if (hPr) {
+              sparks.push({ x: hPr.sx, y: hPr.sy, vx: (Math.random() - 0.5) * 32, vy: -26 - Math.random() * 28, life: 0, max: 0.55, sz: 4.5, spr: sprites.goldCrown });
+            }
+          }
+
+          // Animated surfboard spray sparks (Pose B)
+          if (pb > 0.1 && condB > 0.7) {
+            for (let i = 0; i < scene.waveSpray.length; i++) {
+              const sp = scene.waveSpray[i];
+              sp.life += dt * sp.spd;
+              if (sp.life >= 1) sp.life = 0;
+              const a = sp.life;
+              const pr = project(BOY_END_X + sp.x0 + sp.vx * a, 0.11 + sp.vy * a - 0.38 * a * a, sp.vz * a, cam);
+              if (!pr) continue;
+              const r = sp.sz * pMod * (pr.fov / 235);
+              ctx.globalAlpha = Math.sin(a * Math.PI) * pb * 0.85;
+              ctx.drawImage(i % 2 === 0 ? sprites.pinkWhite : sprites.seaCyan, pr.sx - r, pr.sy - r, r * 2, r * 2);
+            }
+          }
+          ctx.restore();
+        } else {
+          state.boyHitBox = null;
+        }
+
+        // 10) Sparks & Wish Meteors
+        if (sparks.length || meteors.length) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.life += dt;
+            if (s.life >= s.max) { sparks.splice(i, 1); continue; }
+            s.x += s.vx * dt; s.y += s.vy * dt;
+            s.vx *= Math.pow(0.24, dt); s.vy = s.vy * Math.pow(0.28, dt) + 32 * dt;
+            const p = s.life / s.max;
+            const r = s.sz * (1 - p * 0.45);
+            ctx.globalAlpha = (1 - p) * (1 - p);
+            ctx.drawImage(s.spr, s.x - r, s.y - r, r * 2, r * 2);
+          }
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            if (m.dly > 0) { m.dly -= dt; continue; }
+            m.life += dt;
+            if (m.life >= m.max) { meteors.splice(i, 1); continue; }
+            m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 38 * dt;
+            m.pts.push([m.x, m.y]);
+            if (m.pts.length > 16) m.pts.shift();
+            const fd = Math.sin((m.life / m.max) * Math.PI);
+            if (m.pts.length > 2) {
+              const t0 = m.pts[0];
+              const gr = ctx.createLinearGradient(t0[0], t0[1], m.x, m.y);
+              gr.addColorStop(0, 'rgba(255,140,200,0)');
+              gr.addColorStop(1, 'rgba(255,245,215,' + (0.95 * fd) + ')');
+              ctx.strokeStyle = gr; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+              ctx.beginPath(); ctx.moveTo(t0[0], t0[1]);
+              for (let k = 1; k < m.pts.length; k++) ctx.lineTo(m.pts[k][0], m.pts[k][1]);
+              ctx.stroke();
+            }
+            const hr = 14 * fd;
+            ctx.globalAlpha = fd;
+            ctx.drawImage(sprites.flarePink, m.x - hr, m.y - hr, hr * 2, hr * 2);
+          }
+          ctx.restore();
+        }
+
+        // 11) Update Code Overlay & Greeting Card
+        updateCodeUI(t);
+        updateGreetingUI(t);
+      }
+
+      function updateCodeUI(t) {
+        const shouldFade = state.started && state.width < 820 && t >= 16.8;
+        codePanel.classList.toggle('faded-out', shouldFade);
+
+        let act = 1;
+        const rows = [];
+        for (let i = 0; i < CODE_LINES.length; i++) {
+          const item = CODE_LINES[i];
+          if (t < item.s) break;
+          const p = item.e > item.s ? clamp((t - item.s) / (item.e - item.s), 0, 1) : 1;
+          const cnt = Math.floor(p * item.txt.length);
+          act = item.ln;
+          rows.push({ ln: item.ln, txt: item.txt.slice(0, cnt), hl: item.hl });
+        }
+        const key = rows.map((r) => r.ln + ':' + r.txt.length).join('|');
+        if (key === state.lastCodeKey) return;
+        state.lastCodeKey = key;
+
+        const chars = rows.reduce((a, r) => a + r.txt.length, 0);
+        if (chars > state.lastCharCount) audio.tick();
+        state.lastCharCount = chars;
+
+        codeLinesEl.innerHTML = rows.map((r) => {
+          const isAct = r.ln === act;
+          const cls = 'code-row' + (isAct ? ' active' : '') + (r.hl ? ' bday-hl' : '');
+          return '<div class="' + cls + '"><span class="ln">' + r.ln + '</span><span class="lt">' +
+            formatCodeHTML(r.txt) + (isAct ? '<span class="caret"></span>' : '') + '</span></div>';
+        }).join('');
+      }
+
+      function updateGreetingUI(t) {
+        let step = -1;
+        if (t >= 15.80) step = 4;
+        else if (t >= 15.40) step = 3;
+        else if (t >= 15.05) step = 2;
+        else if (t >= 14.72) step = 1;
+        else if (t >= 14.40) step = 0;
+        if (step === state.revealStep) return;
+        state.revealStep = step;
+
+        gTitle.classList.toggle('revealed', step >= 0);
+        gTo.classList.toggle('revealed', step >= 1);
+        gLine1.classList.toggle('revealed', step >= 2);
+        gLine2.classList.toggle('revealed', step >= 3);
+        actionRow.classList.toggle('revealed', step >= 4);
+      }
+
+      /* Controls, Resize & Start Handlers */
+      function toggleSurfPose() {
+        state.surfing = !state.surfing;
+        state.targetPose = state.surfing ? 1 : 0;
+        btnSurf.classList.toggle('active', state.surfing);
+        btnSurf.textContent = state.surfing ? '🏄‍♂️ 回到树旁挥手' : '🌊 看小人乘风冲浪';
+        audio.init();
+        audio.whoosh(state.surfing ? 340 : 1800, state.surfing ? 2200 : 480, 0.85, 0.13);
+        audio.arp(state.surfing ? [74, 79, 83, 86, 91] : [86, 83, 79, 74], 55, 0.1);
+      }
+
+      function replayAll() {
+        state.elapsed = 0;
+        state.rotY = 0;
+        state.userRot = 0;
+        state.rotVelY = 0;
+        state.surfing = false;
+        state.poseBlend = 0;
+        state.targetPose = 0;
+        state.boyHitBox = null;
+        btnSurf.classList.remove('active');
+        btnSurf.textContent = '🌊 看小人乘风冲浪';
+        state.lastCodeKey = '';
+        state.lastCharCount = 0;
+        state.revealStep = -1;
+        state.stages.clear();
+        state.nextSparkSfx = 0;
+        state.nextTwinkleSfx = 0;
+        state.nextHandSpark = 0;
+        state.bgmMode = 'xmas';
+        codeLinesEl.innerHTML = '';
+        codePanel.classList.remove('faded-out');
+        updateGreetingUI(0);
+        audio.step = 0;
+        if (state.started && state.musicOn) audio.startBgm();
+      }
+
+      function startShow() {
+        // CRITICAL: Set visual started state & dismiss overlay FIRST before any audio call!
+        if (!state.started) {
+          state.started = true;
+          startOverlay.classList.add('dismissed');
+          replayAll();
+        }
+        audio.init();
+        if (state.musicOn) audio.startBgm();
+        wakeToolbar();
+      }
+
+      let idleT = null;
+      function wakeToolbar() {
+        toolbar.classList.remove('idle');
+        clearTimeout(idleT);
+        idleT = setTimeout(() => toolbar.classList.add('idle'), 3500);
+      }
+
+      function handleResize() {
+        const vv = window.visualViewport;
+        const rawW = vv && vv.width ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 360);
+        const rawH = vv && vv.height ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 640);
+        state.width = Math.max(280, Math.round(rawW));
+        state.height = Math.max(360, Math.round(rawH));
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+        canvas.style.width = state.width + 'px';
+        canvas.style.height = state.height + 'px';
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      }
+
+      function bindEvents() {
+        window.addEventListener('resize', handleResize);
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', handleResize);
+        if (typeof ResizeObserver !== 'undefined') {
+          try {
+            new ResizeObserver(() => handleResize()).observe(document.documentElement);
+          } catch (e) {}
+        }
+
+        // Start overlay responds to click or pointerup anywhere on overlay or button
+        startOverlay.addEventListener('click', startShow);
+        btnStartShow.addEventListener('click', (e) => { e.stopPropagation(); startShow(); });
+
+        canvas.addEventListener('pointerdown', (e) => {
+          state.dragging = true;
+          state.dragMoved = false;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          wakeToolbar();
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          state.ptrX = (e.clientX / Math.max(1, state.width) - 0.5) * 2;
+          state.ptrY = (e.clientY / Math.max(1, state.height) - 0.5) * 2;
+          if (!state.dragging) return;
+          const dx = e.clientX - state.lastX;
+          const dy = e.clientY - state.lastY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) state.dragMoved = true;
+          if (state.elapsed >= 14.0) state.userRot += dx * 0.0085;
+          else state.rotY += dx * 0.0085;
+          state.rotVelY = dx * 0.014;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+
+          const now = performance.now();
+          if (Math.abs(dx) > 4 && now - state.lastDragSfx > 130) {
+            state.lastDragSfx = now;
+            audio.chime(null, 0.05, 0.5);
+          }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (state.dragging && !state.dragMoved && state.started) {
+            const box = state.boyHitBox;
+            if (state.elapsed >= 15.2 && box && e.clientX >= box.x1 && e.clientX <= box.x2 && e.clientY >= box.y1 && e.clientY <= box.y2) {
+              spawnBurst(e.clientX, e.clientY, 18);
+              toggleSurfPose();
+            } else {
+              spawnBurst(e.clientX, e.clientY, 22);
+              audio.chime(null, 0.12, 0.8);
+            }
+          }
+          state.dragging = false;
+        });
+
+        btnReplay.addEventListener('click', () => { audio.init(); replayAll(); showToast('正在重播星辰演出 ✨', 1600); });
+        btnSfx.addEventListener('click', () => {
+          audio.init();
+          state.sfxOn = !state.sfxOn;
+          btnSfx.classList.toggle('on', state.sfxOn);
+          audio.syncVol();
+          showToast(state.sfxOn ? '魔法音效已开启 ✨' : '魔法音效已静音', 1600);
+        });
+        btnMusic.addEventListener('click', () => {
+          audio.init();
+          state.musicOn = !state.musicOn;
+          btnMusic.classList.toggle('on', state.musicOn);
+          audio.syncVol();
+          if (state.musicOn) audio.startBgm(); else clearTimeout(audio.bgmTimer);
+          showToast(state.musicOn ? '八音盒配乐已开启 ♪' : '八音盒配乐已暂停', 1600);
+        });
+
+        btnWish.addEventListener('click', (e) => { e.stopPropagation(); launchBirthdayWish(); });
+        btnSurf.addEventListener('click', (e) => { e.stopPropagation(); toggleSurfPose(); });
+      }
+
+      function wrapAngle(a) {
+        let r = a % TAU;
+        if (r > Math.PI) r -= TAU;
+        if (r < -Math.PI) r += TAU;
+        return r;
+      }
+
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!state.lastTime) state.lastTime = now;
+        const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+        state.lastTime = now;
+
+        if (state.started) {
+          state.elapsed += dt;
+          scheduleAudio(state.elapsed);
+        } else {
+          state.elapsed = (now / 1000) % 1.4;
+        }
+
+        if (state.elapsed < 14.0) {
+          if (!state.dragging) {
+            state.rotY += (0.28 + state.rotVelY) * dt;
+            state.rotVelY *= Math.pow(0.06, dt);
+          }
+          state.rotY = wrapAngle(state.rotY);
+          state.userRot = state.rotY;
+        } else {
+          if (!state.dragging) {
+            state.userRot = wrapAngle(state.userRot + state.rotVelY * dt);
+            state.rotVelY *= Math.pow(0.06, dt);
+            state.userRot = lerp(state.userRot, 0, 1 - Math.pow(0.5, dt));
+          }
+          const sway = Math.sin((state.elapsed - 14.0) * 0.65) * 0.22;
+          state.rotY = lerp(state.rotY, sway + state.userRot, 1 - Math.pow(0.015, dt));
+        }
+
+        state.sPtrX = lerp(state.sPtrX, state.ptrX, 1 - Math.pow(0.04, dt));
+        state.sPtrY = lerp(state.sPtrY, state.ptrY, 1 - Math.pow(0.04, dt));
+
+        renderScene(state.elapsed, dt);
+      }
+
+      function boot() {
+        if (state.booted) return;
+        state.booted = true;
+        initSprites();
+        handleResize();
+        buildScene();
+        bindEvents();
+        wakeToolbar();
+        requestAnimationFrame(loop);
+      }
+
+      if (document.readyState !== 'loading') boot();
+      else {
+        document.addEventListener('DOMContentLoaded', boot);
+        window.addEventListener('load', boot);
+      }
+    })();
+  </script>
+</body>
+</html>
